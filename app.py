@@ -1,3 +1,4 @@
+import re
 from flask import Flask, render_template, redirect, url_for, flash, request
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
@@ -150,9 +151,9 @@ class MembershipTypeForm(FlaskForm):
     submit = SubmitField('保存')
 
 class MemberForm(FlaskForm):
-    name = StringField('姓名', validators=[DataRequired(), Length(min=2, max=64)])
+    name = StringField('姓名', validators=[DataRequired(), Length(min=2, max=20)])
     gender = SelectField('性别', choices=[('男', '男'), ('女', '女'), ('未知', '未知')], validators=[DataRequired()])
-    phone = StringField('电话', validators=[Length(max=20)])
+    phone = StringField('电话', validators=[DataRequired()])
     email = StringField('邮箱', validators=[Email()])
     address = StringField('地址', validators=[Length(max=255)])
     membership_type = SelectField('会员卡类型', coerce=int, validators=[DataRequired()])
@@ -165,6 +166,20 @@ class MemberForm(FlaskForm):
     def __init__(self, *args, **kwargs):
         super(MemberForm, self).__init__(*args, **kwargs)
         self.membership_type.choices = [(mt.id, mt.name) for mt in MembershipType.query.all()]
+    
+    def validate_name(self, name):
+        if not re.match(r'^[\u4e00-\u9fa5]+$', name.data):
+            raise ValidationError('姓名只能是中文字符')
+        if len(name.data) < 2:
+            raise ValidationError('姓名至少需要2个汉字')
+        if len(name.data) > 20:
+            raise ValidationError('姓名最多20个汉字')
+    
+    def validate_phone(self, phone):
+        if not phone.data:
+            raise ValidationError('请输入电话号码')
+        if not re.match(r'^1[3-9]\d{9}$', phone.data):
+            raise ValidationError('请输入有效的11位手机号码（以1开头）')
 
 class EquipmentForm(FlaskForm):
     name = StringField('设备名称', validators=[DataRequired(), Length(min=2, max=120)])
