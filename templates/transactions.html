@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}交易记录 - 健身俱乐部管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-start flex-column flex-sm-row gap-3">
+    <div>
+        <h1 class="page-title">交易记录</h1>
+        <p class="page-subtitle">查看所有收费和退费记录</p>
+    </div>
+    <a href="{{ url_for('add_transaction') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-2"></i>新增交易
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span>交易记录列表</span>
+    </div>
+    <div class="card-body">
+        <div class="table-wrapper">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>会员</th>
+                        <th>交易类型</th>
+                        <th>金额</th>
+                        <th>支付方式</th>
+                        <th>交易日期</th>
+                        <th>描述</th>
+                        <th>操作员</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions.items %}
+                    <tr>
+                        <td>{{ transaction.id }}</td>
+                        <td>
+                            {% if transaction.member %}
+                            <div class="fw-semibold">{{ transaction.member.name }}</div>
+                            <small class="text-muted">{{ transaction.member.phone if transaction.member.phone else '' }}</small>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if transaction.transaction_type == 'charge' %}
+                            <span class="badge bg-success">收费</span>
+                            {% elif transaction.transaction_type == 'refund' %}
+                            <span class="badge bg-warning">退费</span>
+                            {% else %}
+                            <span class="badge bg-info">{{ transaction.transaction_type }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if transaction.transaction_type == 'charge' %}
+                            <span class="text-success fw-semibold">+¥{{ "%.2f"|format(transaction.amount) }}</span>
+                            {% elif transaction.transaction_type == 'refund' %}
+                            <span class="text-warning fw-semibold">-¥{{ "%.2f"|format(transaction.amount) }}</span>
+                            {% else %}
+                            <span class="fw-semibold">¥{{ "%.2f"|format(transaction.amount) }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ transaction.payment_method }}</td>
+                        <td>{{ transaction.transaction_date.strftime('%Y-%m-%d %H:%M') if transaction.transaction_date else '-' }}</td>
+                        <td>
+                            {% if transaction.description %}
+                            {{ transaction.description[:30] }}{% if transaction.description|length > 30 %}...{% endif %}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if transaction.operator %}
+                            {{ transaction.operator.username }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="bi bi-receipt"></i>
+                                <h5>暂无交易记录</h5>
+                                <p class="text-muted">点击上方"新增交易"按钮开始添加</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if transactions.pages > 1 %}
+        <div class="mt-4">
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    {% if transactions.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('transactions', page=transactions.prev_num) }}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">&laquo;</span>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in transactions.iter_pages() %}
+                    {% if page_num %}
+                    {% if page_num == transactions.page %}
+                    <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+                    {% else %}
+                    <li class="page-item"><a class="page-link" href="{{ url_for('transactions', page=page_num) }}">{{ page_num }}</a></li>
+                    {% endif %}
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                    {% endfor %}
+                    
+                    {% if transactions.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('transactions', page=transactions.next_num) }}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">&raquo;</span>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
