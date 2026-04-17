@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}添加交易记录 - 健身俱乐部管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">添加交易记录</h1>
+    <a href="{{ url_for('transactions') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> 返回列表
+    </a>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">交易信息</h6>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="">
+            {{ form.hidden_tag() }}
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.member.label(class="form-label") }}
+                    {% if form.member.errors %}
+                        {{ form.member(class="form-control is-invalid") }}
+                        <div class="invalid-feedback">
+                            {% for error in form.member.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.member(class="form-control") }}
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    {{ form.transaction_type.label(class="form-label") }}
+                    {% if form.transaction_type.errors %}
+                        {{ form.transaction_type(class="form-control is-invalid") }}
+                        <div class="invalid-feedback">
+                            {% for error in form.transaction_type.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.transaction_type(class="form-control") }}
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.amount.label(class="form-label") }}
+                    {% if form.amount.errors %}
+                        {{ form.amount(class="form-control is-invalid") }}
+                        <div class="invalid-feedback">
+                            {% for error in form.amount.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.amount(class="form-control") }}
+                    {% endif %}
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    {{ form.payment_method.label(class="form-label") }}
+                    {% if form.payment_method.errors %}
+                        {{ form.payment_method(class="form-control is-invalid") }}
+                        <div class="invalid-feedback">
+                            {% for error in form.payment_method.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.payment_method(class="form-control") }}
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.transaction_date.label(class="form-label") }}
+                    {% if form.transaction_date.errors %}
+                        {{ form.transaction_date(class="form-control is-invalid", type="date") }}
+                        <div class="invalid-feedback">
+                            {% for error in form.transaction_date.errors %}
+                                <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.transaction_date(class="form-control", type="date") }}
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                {{ form.description.label(class="form-label") }}
+                {% if form.description.errors %}
+                    {{ form.description(class="form-control is-invalid", rows="3") }}
+                    <div class="invalid-feedback">
+                        {% for error in form.description.errors %}
+                            <span>{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    {{ form.description(class="form-control", rows="3") }}
+                {% endif %}
+            </div>
+            
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> 保存交易记录
+                </button>
+                <a href="{{ url_for('transactions') }}" class="btn btn-secondary">
+                    <i class="bi bi-x"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
