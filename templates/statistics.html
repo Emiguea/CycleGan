@@ -3,149 +3,123 @@
 {% block title %}统计分析 - 健身俱乐部管理系统{% endblock %}
 
 {% block content %}
-<div class="d-sm-flex align-items-center justify-content-between mb-4">
-    <h1 class="h3 mb-0 text-gray-800">统计分析</h1>
+<div class="page-header">
+    <h1 class="page-title">统计分析</h1>
+    <p class="page-subtitle">多维度数据统计与分析</p>
 </div>
 
-<div class="row">
-    <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card border-left-primary shadow h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                            会员总数
-                        </div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_members }}</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="bi bi-people fa-2x text-gray-300"></i>
-                    </div>
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-lg-6 col-sm-6">
+        <div class="stats-card primary">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="stats-label">会员总数</p>
+                    <h3 class="stats-value">{{ total_members }}</h3>
+                </div>
+                <div class="stats-icon">
+                    <i class="bi bi-people-fill"></i>
                 </div>
             </div>
         </div>
     </div>
-
-    <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card border-left-success shadow h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                            活跃会员
-                        </div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_members }}</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="bi bi-person-check fa-2x text-gray-300"></i>
-                    </div>
+    
+    <div class="col-xl-3 col-lg-6 col-sm-6">
+        <div class="stats-card success">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="stats-label">活跃会员</p>
+                    <h3 class="stats-value">{{ active_members }}</h3>
+                </div>
+                <div class="stats-icon">
+                    <i class="bi bi-person-check-fill"></i>
                 </div>
             </div>
         </div>
     </div>
-
-    <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card border-left-info shadow h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                            设备总数
-                        </div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_equipment }}</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="bi bi-tools fa-2x text-gray-300"></i>
-                    </div>
+    
+    <div class="col-xl-3 col-lg-6 col-sm-6">
+        <div class="stats-card info">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="stats-label">设备总数</p>
+                    <h3 class="stats-value">{{ total_equipment }}</h3>
+                </div>
+                <div class="stats-icon">
+                    <i class="bi bi-tools"></i>
                 </div>
             </div>
         </div>
     </div>
-
-    <div class="col-xl-3 col-md-6 mb-4">
-        <div class="card border-left-warning shadow h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
-                            可用设备
-                        </div>
-                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ available_equipment }}</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="bi bi-check-circle fa-2x text-gray-300"></i>
-                    </div>
+    
+    <div class="col-xl-3 col-lg-6 col-sm-6">
+        <div class="stats-card warning">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="stats-label">可用设备</p>
+                    <h3 class="stats-value">{{ available_equipment }}</h3>
+                </div>
+                <div class="stats-icon">
+                    <i class="bi bi-check-circle-fill"></i>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="row">
-    <div class="col-xl-4 col-md-6 mb-4">
-        <div class="card border-left-success shadow h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
-                            总收入
-                        </div>
-                        <div class="h5 mb-0 font-weight-bold text-success">¥{{ "%.2f"|format(total_income) }}</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="bi bi-cash-stack fa-2x text-gray-300"></i>
-                    </div>
+<div class="row g-4 mb-4">
+    <div class="col-xl-4 col-lg-6 col-sm-12">
+        <div class="stats-card success">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="stats-label">总收入</p>
+                    <h3 class="stats-value text-success">¥{{ "%.2f"|format(total_income) }}</h3>
+                </div>
+                <div class="stats-icon">
+                    <i class="bi bi-cash-stack"></i>
                 </div>
             </div>
         </div>
     </div>
-
-    <div class="col-xl-4 col-md-6 mb-4">
-        <div class="card border-left-danger shadow h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
-                            总退费
-                        </div>
-                        <div class="h5 mb-0 font-weight-bold text-danger">¥{{ "%.2f"|format(total_refunds) }}</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="bi bi-arrow-down-circle fa-2x text-gray-300"></i>
-                    </div>
+    
+    <div class="col-xl-4 col-lg-6 col-sm-12">
+        <div class="stats-card" style="border-left-color: #e74c3c;">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="stats-label">总退费</p>
+                    <h3 class="stats-value" style="color: #e74c3c;">¥{{ "%.2f"|format(total_refunds) }}</h3>
+                </div>
+                <div class="stats-icon">
+                    <i class="bi bi-arrow-down-circle"></i>
                 </div>
             </div>
         </div>
     </div>
-
-    <div class="col-xl-4 col-md-12 mb-4">
-        <div class="card border-left-primary shadow h-100 py-2">
-            <div class="card-body">
-                <div class="row no-gutters align-items-center">
-                    <div class="col mr-2">
-                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                            净收入
-                        </div>
-                        <div class="h5 mb-0 font-weight-bold text-primary">¥{{ "%.2f"|format(net_income) }}</div>
-                    </div>
-                    <div class="col-auto">
-                        <i class="bi bi-graph-up fa-2x text-gray-300"></i>
-                    </div>
+    
+    <div class="col-xl-4 col-lg-12 col-sm-12">
+        <div class="stats-card primary">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <p class="stats-label">净收入</p>
+                    <h3 class="stats-value">¥{{ "%.2f"|format(net_income) }}</h3>
+                </div>
+                <div class="stats-icon">
+                    <i class="bi bi-graph-up-arrow"></i>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<div class="row">
+<div class="row g-4">
     <div class="col-lg-6">
-        <div class="card shadow mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">会员卡类型分布</h6>
+        <div class="card">
+            <div class="card-header">
+                <span>会员卡类型分布</span>
             </div>
             <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-bordered">
+                {% if membership_type_stats %}
+                <div class="table-wrapper">
+                    <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th>会员卡类型</th>
@@ -156,36 +130,47 @@
                         <tbody>
                             {% for stat in membership_type_stats %}
                             <tr>
-                                <td>{{ stat.name }}</td>
+                                <td>
+                                    <span class="badge bg-primary">{{ stat.name }}</span>
+                                </td>
                                 <td>{{ stat.member_count }}</td>
                                 <td>
                                     {% if total_members > 0 %}
-                                    {{ "%.1f"|format((stat.member_count / total_members) * 100) }}%
+                                    <div class="d-flex align-items-center">
+                                        <div class="progress me-2" style="width: 100px; height: 8px;">
+                                            <div class="progress-bar bg-primary" style="width: {{ (stat.member_count / total_members) * 100 }}%;"></div>
+                                        </div>
+                                        <span>{{ "%.1f"|format((stat.member_count / total_members) * 100) }}%</span>
+                                    </div>
                                     {% else %}
-                                    0%
+                                    <span class="text-muted">0%</span>
                                     {% endif %}
                                 </td>
-                            </tr>
-                            {% else %}
-                            <tr>
-                                <td colspan="3" class="text-center">暂无数据</td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-credit-card"></i>
+                    <h5>暂无会员卡类型数据</h5>
+                    <p class="text-muted">请先添加会员卡类型</p>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
 
     <div class="col-lg-6">
-        <div class="card shadow mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">近6个月交易趋势</h6>
+        <div class="card">
+            <div class="card-header">
+                <span>近6个月交易趋势</span>
             </div>
             <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-bordered">
+                {% if monthly_stats %}
+                <div class="table-wrapper">
+                    <table class="table table-hover">
                         <thead>
                             <tr>
                                 <th>月份</th>
@@ -196,18 +181,26 @@
                         <tbody>
                             {% for stat in monthly_stats %}
                             <tr>
-                                <td>{{ stat.month }}</td>
-                                <td>¥{{ "%.2f"|format(stat.total_amount) }}</td>
-                                <td>{{ stat.transaction_count }}</td>
-                            </tr>
-                            {% else %}
-                            <tr>
-                                <td colspan="3" class="text-center">暂无数据</td>
+                                <td>
+                                    <i class="bi bi-calendar me-2 text-secondary"></i>
+                                    {{ stat.month }}
+                                </td>
+                                <td class="fw-semibold">¥{{ "%.2f"|format(stat.total_amount) }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ stat.transaction_count }} 次</span>
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
                     </table>
                 </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-bar-chart"></i>
+                    <h5>暂无交易趋势数据</h5>
+                    <p class="text-muted">请先添加交易记录</p>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
