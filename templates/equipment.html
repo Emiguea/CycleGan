@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}设备管理 - 健身俱乐部管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">设备管理</h1>
+    <a href="{{ url_for('add_equipment') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> 添加新设备
+    </a>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">设备列表</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>设备名称</th>
+                        <th>分类</th>
+                        <th>数量</th>
+                        <th>购买日期</th>
+                        <th>购买价格</th>
+                        <th>状态</th>
+                        <th>存放位置</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for eq in equipment.items %}
+                    <tr>
+                        <td>{{ eq.id }}</td>
+                        <td>{{ eq.name }}</td>
+                        <td>{{ eq.category }}</td>
+                        <td>{{ eq.quantity }}</td>
+                        <td>{{ eq.purchase_date if eq.purchase_date else '-' }}</td>
+                        <td>¥{{ "%.2f"|format(eq.purchase_price) if eq.purchase_price else '-' }}</td>
+                        <td>
+                            {% if eq.status == 'available' %}
+                            <span class="badge bg-success">可用</span>
+                            {% elif eq.status == 'in_use' %}
+                            <span class="badge bg-primary">使用中</span>
+                            {% elif eq.status == 'maintenance' %}
+                            <span class="badge bg-warning">维护中</span>
+                            {% elif eq.status == 'broken' %}
+                            <span class="badge bg-danger">损坏</span>
+                            {% else %}
+                            <span class="badge bg-info">{{ eq.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ eq.location if eq.location else '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_equipment', id=eq.id) }}" class="btn btn-sm btn-info">
+                                <i class="bi bi-pencil"></i> 编辑
+                            </a>
+                            <form action="{{ url_for('delete_equipment', id=eq.id) }}" method="post" style="display: inline;" onsubmit="return confirm('确定要删除这个设备吗？');">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i> 删除
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center">暂无设备数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if equipment.pages > 1 %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if equipment.has_prev %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('equipment', page=equipment.prev_num) }}" aria-label="Previous">
+                        <span aria-hidden="true">&laquo;</span>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">&laquo;</span>
+                </li>
+                {% endif %}
+                
+                {% for page_num in equipment.iter_pages() %}
+                {% if page_num %}
+                {% if page_num == equipment.page %}
+                <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+                {% else %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('equipment', page=page_num) }}">{{ page_num }}</a></li>
+                {% endif %}
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if equipment.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="{{ url_for('equipment', page=equipment.next_num) }}" aria-label="Next">
+                        <span aria-hidden="true">&raquo;</span>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">&raquo;</span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
