@@ -137,10 +137,12 @@
                                 <td>
                                     {% if total_members > 0 %}
                                     <div class="d-flex align-items-center">
+                                        {% set percentage = ((stat.member_count / total_members) * 100)|round(1) %}
+                                        {% set safe_percentage = [percentage, 100]|min %}
                                         <div class="progress me-2" style="width: 100px; height: 8px;">
-                                            <div class="progress-bar bg-primary" style="width: {{ (stat.member_count / total_members) * 100 }}%;"></div>
+                                            <div class="progress-bar bg-primary" style="width: {{ safe_percentage }}%;"></div>
                                         </div>
-                                        <span>{{ "%.1f"|format((stat.member_count / total_members) * 100) }}%</span>
+                                        <span>{{ safe_percentage }}%</span>
                                     </div>
                                     {% else %}
                                     <span class="text-muted">0%</span>
