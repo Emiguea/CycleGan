@@ -7,7 +7,7 @@ from wtforms import StringField, PasswordField, SubmitField, IntegerField, Float
 from wtforms.validators import DataRequired, Length, Email, EqualTo, ValidationError, NumberRange
 from wtforms.fields import DateField as WTDateField
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime
+from datetime import datetime, timedelta
 from config import Config
 
 app = Flask(__name__)
@@ -82,7 +82,29 @@ class Member(db.Model):
         if not self.end_date:
             return 0
         days_remaining = (self.end_date - datetime.now().date()).days
-        return max(0, days_remaining)
+        return days_remaining
+    
+    def is_expired(self):
+        if not self.end_date:
+            return False
+        return datetime.now().date() > self.end_date
+    
+    def is_expiring_soon(self, days=7):
+        if not self.end_date:
+            return False
+        days_remaining = self.get_membership_days_remaining()
+        return 0 <= days_remaining <= days
+    
+    def get_expiration_status(self):
+        if not self.end_date:
+            return 'unknown'
+        days_remaining = self.get_membership_days_remaining()
+        if days_remaining < 0:
+            return 'expired'
+        elif days_remaining <= 7:
+            return 'expiring_soon'
+        else:
+            return 'active'
 
 class Equipment(db.Model):
     __tablename__ = 'equipment'
@@ -205,6 +227,16 @@ class TransactionForm(FlaskForm):
         super(TransactionForm, self).__init__(*args, **kwargs)
         self.member.choices = [(m.id, m.name) for m in Member.query.all()]
 
+class RenewForm(FlaskForm):
+    membership_type = SelectField('会员卡类型', coerce=int, validators=[DataRequired()])
+    payment_method = SelectField('支付方式', choices=[('现金', '现金'), ('微信', '微信'), ('支付宝', '支付宝'), ('银行卡', '银行卡'), ('其他', '其他')], validators=[DataRequired()])
+    notes = TextAreaField('备注')
+    submit = SubmitField('确认续费')
+    
+    def __init__(self, *args, **kwargs):
+        super(RenewForm, self).__init__(*args, **kwargs)
+        self.membership_type.choices = [(mt.id, f'{mt.name} - ¥{mt.price} ({mt.duration_days}天)') for mt in MembershipType.query.all()]
+
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
@@ -217,11 +249,28 @@ def index():
     total_transactions = Transaction.query.count()
     total_income = db.session.query(db.func.sum(Transaction.amount)).filter(Transaction.transaction_type == 'charge').scalar() or 0
     
+    today = datetime.now().date()
+    
+    expired_members = []
+    expiring_soon_members = []
+    
+    all_members = Member.query.filter(Member.status != 'inactive').all()
+    for member in all_members:
+        if member.end_date:
+            days_remaining = member.get_membership_days_remaining()
+            if days_remaining < 0:
+                expired_members.append(member)
+            elif 0 <= days_remaining <= 7:
+                expiring_soon_members.append(member)
+    
     return render_template('index.html', 
                           total_members=total_members,
                           total_equipment=total_equipment,
                           total_transactions=total_transactions,
-                          total_income=total_income)
+                          total_income=total_income,
+                          expired_members=expired_members,
+                          expiring_soon_members=expiring_soon_members,
+                          today=today)
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -317,6 +366,43 @@ def delete_member(id):
     db.session.commit()
     flash('会员删除成功！', 'success')
     return redirect(url_for('members'))
+
+@app.route('/members/<int:id>/renew', methods=['GET', 'POST'])
+@login_required
+def renew_member(id):
+    member = Member.query.get_or_404(id)
+    form = RenewForm()
+    
+    if form.validate_on_submit():
+        membership_type = MembershipType.query.get(form.membership_type.data)
+        
+        today = datetime.now().date()
+        if member.end_date and member.end_date > today:
+            new_end_date = member.end_date + timedelta(days=membership_type.duration_days)
+        else:
+            new_end_date = today + timedelta(days=membership_type.duration_days)
+        
+        member.membership_type_id = membership_type.id
+        member.end_date = new_end_date
+        member.status = 'active'
+        
+        transaction = Transaction(
+            member_id=member.id,
+            transaction_type='charge',
+            amount=membership_type.price,
+            payment_method=form.payment_method.data,
+            transaction_date=datetime.now(),
+            description=f'{member.name} 续费 {membership_type.name}',
+            operator_id=current_user.id
+        )
+        
+        db.session.add(transaction)
+        db.session.commit()
+        
+        flash(f'会员 {member.name} 续费成功！新到期日期：{new_end_date}', 'success')
+        return redirect(url_for('members'))
+    
+    return render_template('renew_member.html', form=form, member=member)
 
 @app.route('/membership_types')
 @login_required
