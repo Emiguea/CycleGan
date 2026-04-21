@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}会员卡类型 - 健身俱乐部管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">会员卡类型管理</h1>
+    <a href="{{ url_for('add_membership_type') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> 添加新类型
+    </a>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">会员卡类型列表</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>类型名称</th>
+                        <th>价格</th>
+                        <th>有效期（天）</th>
+                        <th>描述</th>
+                        <th>会员数量</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mt in types %}
+                    <tr>
+                        <td>{{ mt.id }}</td>
+                        <td>{{ mt.name }}</td>
+                        <td>¥{{ "%.2f"|format(mt.price) }}</td>
+                        <td>{{ mt.duration_days }}</td>
+                        <td>{{ mt.description if mt.description else '-' }}</td>
+                        <td>{{ mt.members.count() }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_membership_type', id=mt.id) }}" class="btn btn-sm btn-info">
+                                <i class="bi bi-pencil"></i> 编辑
+                            </a>
+                            <form action="{{ url_for('delete_membership_type', id=mt.id) }}" method="post" style="display: inline;" onsubmit="return confirm('确定要删除这个会员卡类型吗？\\n注意：如果有会员正在使用此类型，将无法删除。');">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i> 删除
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center">暂无会员卡类型数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
